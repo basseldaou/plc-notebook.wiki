@@ -29,6 +29,7 @@
 
 **Practice and help**
 - [The examples](https://github.com/basseldaou/plc-notebook/wiki/The-examples)
+- [AI Data Center](https://github.com/basseldaou/plc-notebook/wiki/AI-Data-Center)
 - [Messages and help](https://github.com/basseldaou/plc-notebook/wiki/Messages-and-help)
 - [Glossary](https://github.com/basseldaou/plc-notebook/wiki/Glossary)
 - [The JupyterLab edition](https://github.com/basseldaou/plc-notebook/wiki/The-JupyterLab-edition)

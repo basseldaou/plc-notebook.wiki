@@ -25,6 +25,7 @@ What each tab shows, how to operate it, and what you can learn from it.
 | Example | What it shows | Try this |
 |---|---|---|
 | [Shampoo plant](https://basseldaou.github.io/plc-notebook/#shampoo-plant) | A mixing plant with recipes | Make your own recipe with **New…** |
+| [AI Data Center](https://basseldaou.github.io/plc-notebook/#ai-data-center) | Cooling and power of AI computers, see [its own page](https://github.com/basseldaou/plc-notebook/wiki/AI-Data-Center) | Let a pump fail, then the grid |
 | [PROFINET](https://basseldaou.github.io/plc-notebook/#profinet) | Filler and capper | Unplug the cable while it runs |
 | [EtherCAT](https://basseldaou.github.io/plc-notebook/#ethercat) | Winder with two drives | Unplug the first drive, then the second one |
 | [CANopen](https://basseldaou.github.io/plc-notebook/#canopen) | Pump and tank on one bus | Unplug the tank while the pump runs |
@@ -184,4 +185,4 @@ END_DASHBOARD
 </details>
 
 ---
-Back: [Modbus TCP](https://github.com/basseldaou/plc-notebook/wiki/Modbus-TCP) · Next: [Messages and help](https://github.com/basseldaou/plc-notebook/wiki/Messages-and-help)
+Back: [Modbus TCP](https://github.com/basseldaou/plc-notebook/wiki/Modbus-TCP) · Next: [AI Data Center](https://github.com/basseldaou/plc-notebook/wiki/AI-Data-Center)

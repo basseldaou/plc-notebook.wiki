@@ -16,6 +16,7 @@ You need nothing but a browser. Open the [start page](https://basseldaou.github.
 | build a screen with buttons and lamps | [Build a dashboard](https://github.com/basseldaou/plc-notebook/wiki/Build-a-dashboard) |
 | find out why a program does not do what you want | [Watch signals](https://github.com/basseldaou/plc-notebook/wiki/Watch-signals) |
 | let axes move | [Motion control](https://github.com/basseldaou/plc-notebook/wiki/Motion-control) |
+| see how an AI Data Center is cooled and supplied | [AI Data Center](https://github.com/basseldaou/plc-notebook/wiki/AI-Data-Center) |
 | let two PLCs talk to each other | [Networks](https://github.com/basseldaou/plc-notebook/wiki/Networks) |
 | understand an error message | [Messages and help](https://github.com/basseldaou/plc-notebook/wiki/Messages-and-help) |
 

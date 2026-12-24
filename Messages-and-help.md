@@ -61,4 +61,4 @@ Correct the program and run its cell again. The PLC then starts by itself.
 **Does it cost anything?** No.
 
 ---
-Back: [The examples](https://github.com/basseldaou/plc-notebook/wiki/The-examples) · Next: [Glossary](https://github.com/basseldaou/plc-notebook/wiki/Glossary)
+Back: [AI Data Center](https://github.com/basseldaou/plc-notebook/wiki/AI-Data-Center) · Next: [Glossary](https://github.com/basseldaou/plc-notebook/wiki/Glossary)
