@@ -6,6 +6,7 @@ What each tab shows, how to operate it, and what you can learn from it.
 |---|---|---|
 | [Motor](https://basseldaou.github.io/plc-notebook/#motor) | Start, stop and a speed that follows slowly | Change `0.02` in the program to `0.2`: the motor follows faster |
 | [Try it yourself](https://basseldaou.github.io/plc-notebook/#try-it-yourself) | A staircase light, and room for your own code | Change the time |
+| [Testing](https://basseldaou.github.io/plc-notebook/#testing) | A block tests another one, see [Test a program](https://github.com/basseldaou/plc-notebook/wiki/Test-a-program) | Make a mistake on purpose and watch the tests |
 | [Conveyor](https://basseldaou.github.io/plc-notebook/#conveyor) | A belt fills a box: latch, delay and counter | Let 5 instead of 3 bottles fill the box |
 | [Operator](https://basseldaou.github.io/plc-notebook/#operator) | A second screen for the conveyor | Start the belt here and watch it there |
 | [Interfaces](https://basseldaou.github.io/plc-notebook/#interfaces) | One program works with two kinds of drive | Enter 60 Hz with both drives |

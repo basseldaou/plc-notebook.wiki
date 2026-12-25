@@ -117,4 +117,4 @@ Add `EDIT := i_bEditMode` with a `BOOL` variable. While it is TRUE, the buttons 
 - If the program itself writes a variable, it overwrites the value from the recipe. Use recipes only for variables that the program reads.
 
 ---
-Back: [Watch signals](https://github.com/basseldaou/plc-notebook/wiki/Watch-signals) · Next: [Motion control](https://github.com/basseldaou/plc-notebook/wiki/Motion-control)
+Back: [Test a program](https://github.com/basseldaou/plc-notebook/wiki/Test-a-program) · Next: [Motion control](https://github.com/basseldaou/plc-notebook/wiki/Motion-control)

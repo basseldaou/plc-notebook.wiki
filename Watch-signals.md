@@ -50,4 +50,4 @@ The last 20,000 changes of each signal are kept. `RESET` and a changed program s
 > **Test with `STEP`.** For short events, stop the PLC and run single cycles. [Test a program cycle by cycle](https://github.com/basseldaou/plc-notebook/wiki/Commands-in-a-cell#test-a-program-cycle-by-cycle) shows how.
 
 ---
-Back: [List of elements](https://github.com/basseldaou/plc-notebook/wiki/List-of-elements) · Next: [Recipes](https://github.com/basseldaou/plc-notebook/wiki/Recipes)
+Back: [List of elements](https://github.com/basseldaou/plc-notebook/wiki/List-of-elements) · Next: [Test a program](https://github.com/basseldaou/plc-notebook/wiki/Test-a-program)

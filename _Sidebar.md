@@ -16,6 +16,7 @@
 - [Build a dashboard](https://github.com/basseldaou/plc-notebook/wiki/Build-a-dashboard)
 - [List of elements](https://github.com/basseldaou/plc-notebook/wiki/List-of-elements)
 - [Watch signals](https://github.com/basseldaou/plc-notebook/wiki/Watch-signals)
+- [Test a program](https://github.com/basseldaou/plc-notebook/wiki/Test-a-program)
 - [Recipes](https://github.com/basseldaou/plc-notebook/wiki/Recipes)
 
 **Motion**
