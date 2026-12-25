@@ -10,9 +10,9 @@ Open the example [Modbus TCP](https://basseldaou.github.io/plc-notebook/#modbus-
 NETWORK Energy : MODBUS
   CLIENT Home (CYCLE := T#100ms);
   SERVER Battery (TIMEOUT := T#1s)
-    Home.SetPower  => Battery.SetPower;
-    Battery.Charge => Home.Charge;
-    ONLINE         => Home.BatteryOnline;
+    Home.q_fSetPower  => Battery.i_fSetPower;
+    Battery.q_fCharge => Home.i_fCharge;
+    ONLINE            => Home.i_bBatteryOnline;
   END_SERVER
 END_NETWORK
 ```

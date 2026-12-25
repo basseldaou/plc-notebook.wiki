@@ -6,22 +6,38 @@ An **axis** is a drive that moves something to exact positions: a slide, a gripp
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bPowerOn, i_bHomeBtn, i_bMoveBtn, i_bHaltBtn : BOOL;
+    i_fTarget : LREAL := 300.0;    // mm
+END_VAR
 VAR
-    X       : AXIS_REF;             // the axis
-    power   : MC_Power;
-    home    : MC_Home;
-    move    : MC_MoveAbsolute;
-    stopIt  : MC_Halt;
-
-    PowerOn, HomeBtn, MoveBtn, HaltBtn : BOOL;
-    Target  : LREAL := 300.0;       // mm
+    s_fbAxisX  : AXIS_REF;    // the axis
+    s_fbPower  : MC_Power;
+    s_fbHome   : MC_Home;
+    s_fbMove   : MC_MoveAbsolute;
+    s_fbStopIt : MC_Halt;
+END_VAR
+VAR_TEMP
+    // Local copies of the inputs
+    t_bPowerOn : BOOL;
+    t_bHomeBtn : BOOL;
+    t_bMoveBtn : BOOL;
+    t_bHaltBtn : BOOL;
+    t_fTarget  : LREAL;
 END_VAR
 
-power(Axis := X, Enable := PowerOn);
-home(Axis := X, Execute := HomeBtn, Position := 0.0);
-move(Axis := X, Execute := MoveBtn, Position := Target,
-     Velocity := 150.0, Acceleration := 500.0, Deceleration := 500.0);
-stopIt(Axis := X, Execute := HaltBtn, Deceleration := 500.0);
+// Read the inputs
+t_bPowerOn := i_bPowerOn;
+t_bHomeBtn := i_bHomeBtn;
+t_bMoveBtn := i_bMoveBtn;
+t_bHaltBtn := i_bHaltBtn;
+t_fTarget := i_fTarget;
+
+s_fbPower(Axis := s_fbAxisX, Enable := t_bPowerOn);
+s_fbHome(Axis := s_fbAxisX, Execute := t_bHomeBtn, Position := 0.0);
+s_fbMove(Axis := s_fbAxisX, Execute := t_bMoveBtn, Position := t_fTarget,
+         Velocity := 150.0, Acceleration := 500.0, Deceleration := 500.0);
+s_fbStopIt(Axis := s_fbAxisX, Execute := t_bHaltBtn, Deceleration := 500.0);
 END_PROGRAM
 ```
 
@@ -30,17 +46,17 @@ RUN;
 
 DASHBOARD 'My axis'
   GROUP 'Machine'
-    AXES : X (MIN := 0, MAX := 500, UNIT := 'mm', TARGET := Target);
+    AXES : s_fbAxisX (MIN := 0, MAX := 500, UNIT := 'mm', TARGET := i_fTarget);
   END_GROUP
   GROUP 'Operation'
-    SWITCH 'Power'     : PowerOn;
-    BUTTON 'Reference' : HomeBtn (COLOR := BLUE, ENABLE := power.Status);
-    INPUT  'Target'    : Target (MIN := 0, MAX := 500, UNIT := 'mm');
-    BUTTON 'Move'      : MoveBtn (COLOR := GREEN, ENABLE := power.Status);
-    BUTTON 'Halt'      : HaltBtn (COLOR := RED);
+    SWITCH 'Power'     : i_bPowerOn;
+    BUTTON 'Reference' : i_bHomeBtn (COLOR := BLUE, ENABLE := s_fbPower.Status);
+    INPUT  'Target'    : i_fTarget (MIN := 0, MAX := 500, UNIT := 'mm');
+    BUTTON 'Move'      : i_bMoveBtn (COLOR := GREEN, ENABLE := s_fbPower.Status);
+    BUTTON 'Halt'      : i_bHaltBtn (COLOR := RED);
   END_GROUP
   GROUP 'State'
-    STATES 'Axis X' : X;
+    STATES 'Axis X' : s_fbAxisX;
   END_GROUP
 END_DASHBOARD
 ```
@@ -56,7 +72,7 @@ The example [One axis](https://basseldaou.github.io/plc-notebook/#one-axis) also
 
 ## How the blocks work
 
-- Call every block in every cycle. `Axis := X` says which axis is meant.
+- Call every block in every cycle. `Axis := s_fbAxisX` says which axis is meant.
 - A **rising edge** of `Execute` starts a command. Holding it does nothing more.
 - The outputs tell you what happens:
 
@@ -105,7 +121,7 @@ Both are in the example [Gear and cam](https://basseldaou.github.io/plc-notebook
 
 ## The axis itself
 
-Set up an axis with a call: `X(SoftLimitEnable := TRUE, SoftLimitNegative := 0.0, SoftLimitPositive := 500.0);`
+Set up an axis with a call: `s_fbAxisX(SoftLimitEnable := TRUE, SoftLimitNegative := 0.0, SoftLimitPositive := 500.0);`
 
 | Member | Meaning |
 |---|---|
@@ -150,10 +166,10 @@ A simulated drive with one axis. All motion blocks work on a variable of this ty
 ```pascal
 PROGRAM PLC_PRG
 VAR
-    X : AXIS_REF;
+    s_fbAxisX : AXIS_REF;
 END_VAR
 
-X(MaxVelocity := 500.0, SoftLimitEnable := TRUE, SoftLimitNegative := 0.0, SoftLimitPositive := 400.0);
+s_fbAxisX(MaxVelocity := 500.0, SoftLimitEnable := TRUE, SoftLimitNegative := 0.0, SoftLimitPositive := 400.0);
 
 END_PROGRAM
 ```
@@ -173,13 +189,19 @@ Switches the drive on and off. No motion is possible without it. Call it in ever
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bOn : BOOL;
+END_VAR
 VAR
-    on : BOOL;
-    X : AXIS_REF;
-    power : MC_Power;
+    s_fbAxisX : AXIS_REF;
+    s_fbPower : MC_Power;
+END_VAR
+VAR_TEMP
+    t_bOn : BOOL;
 END_VAR
 
-power(Axis := X, Enable := on);
+t_bOn := i_bOn;
+s_fbPower(Axis := s_fbAxisX, Enable := t_bOn);
 
 END_PROGRAM
 ```
@@ -199,13 +221,19 @@ Leaves the state ErrorStop and clears the axis error, after its cause is gone.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bAck : BOOL;
+END_VAR
 VAR
-    ack : BOOL;
-    X : AXIS_REF;
-    clear : MC_Reset;
+    s_fbAxisX : AXIS_REF;
+    s_fbClear : MC_Reset;
+END_VAR
+VAR_TEMP
+    t_bAck : BOOL;
 END_VAR
 
-clear(Axis := X, Execute := ack);
+t_bAck := i_bAck;
+s_fbClear(Axis := s_fbAxisX, Execute := t_bAck);
 
 END_PROGRAM
 ```
@@ -229,13 +257,19 @@ Moves to the reference switch and gives this place the value Position.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
 VAR
-    go : BOOL;
-    X : AXIS_REF;
-    home : MC_Home;
+    s_fbAxisX : AXIS_REF;
+    s_fbHome : MC_Home;
+END_VAR
+VAR_TEMP
+    t_bGo : BOOL;
 END_VAR
 
-home(Axis := X, Execute := go, Position := 0.0);
+t_bGo := i_bGo;
+s_fbHome(Axis := s_fbAxisX, Execute := t_bGo, Position := 0.0);
 
 END_PROGRAM
 ```
@@ -257,13 +291,19 @@ Gives the present place a new position value, without motion.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
 VAR
-    go : BOOL;
-    X : AXIS_REF;
-    zero : MC_SetPosition;
+    s_fbAxisX : AXIS_REF;
+    s_fbZero : MC_SetPosition;
+END_VAR
+VAR_TEMP
+    t_bGo : BOOL;
 END_VAR
 
-zero(Axis := X, Execute := go, Position := 0.0);
+t_bGo := i_bGo;
+s_fbZero(Axis := s_fbAxisX, Execute := t_bGo, Position := 0.0);
 
 END_PROGRAM
 ```
@@ -284,13 +324,19 @@ Slows down all motion of the axis: 1.0 is full velocity, 0.5 half, 0.0 standstil
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bSlow : BOOL;
+END_VAR
 VAR
-    slow : BOOL;
-    X : AXIS_REF;
-    override : MC_SetOverride;
+    s_fbAxisX : AXIS_REF;
+    s_fbOverride : MC_SetOverride;
+END_VAR
+VAR_TEMP
+    t_bSlow : BOOL;
 END_VAR
 
-override(Axis := X, Enable := TRUE, VelFactor := SEL(slow, 1.0, 0.25));
+t_bSlow := i_bSlow;
+s_fbOverride(Axis := s_fbAxisX, Enable := TRUE, VelFactor := SEL(t_bSlow, 1.0, 0.25));
 
 END_PROGRAM
 ```
@@ -322,13 +368,19 @@ Moves to a position.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
 VAR
-    go : BOOL;
-    X : AXIS_REF;
-    move : MC_MoveAbsolute;
+    s_fbAxisX : AXIS_REF;
+    s_fbMove : MC_MoveAbsolute;
+END_VAR
+VAR_TEMP
+    t_bGo : BOOL;
 END_VAR
 
-move(Axis := X, Execute := go, Position := 250.0, Velocity := 100.0);
+t_bGo := i_bGo;
+s_fbMove(Axis := s_fbAxisX, Execute := t_bGo, Position := 250.0, Velocity := 100.0);
 
 END_PROGRAM
 ```
@@ -356,13 +408,19 @@ Moves by a distance from the position at the start of the command.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
 VAR
-    go : BOOL;
-    X : AXIS_REF;
-    move : MC_MoveRelative;
+    s_fbAxisX : AXIS_REF;
+    s_fbMove : MC_MoveRelative;
+END_VAR
+VAR_TEMP
+    t_bGo : BOOL;
 END_VAR
 
-move(Axis := X, Execute := go, Distance := 50.0, Velocity := 100.0);
+t_bGo := i_bGo;
+s_fbMove(Axis := s_fbAxisX, Execute := t_bGo, Distance := 50.0, Velocity := 100.0);
 
 END_PROGRAM
 ```
@@ -390,13 +448,19 @@ Adds a distance to the target of the present move.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
 VAR
-    go : BOOL;
-    X : AXIS_REF;
-    more : MC_MoveAdditive;
+    s_fbAxisX : AXIS_REF;
+    s_fbMore : MC_MoveAdditive;
+END_VAR
+VAR_TEMP
+    t_bGo : BOOL;
 END_VAR
 
-more(Axis := X, Execute := go, Distance := 50.0, Velocity := 100.0);
+t_bGo := i_bGo;
+s_fbMore(Axis := s_fbAxisX, Execute := t_bGo, Distance := 50.0, Velocity := 100.0);
 
 END_PROGRAM
 ```
@@ -424,13 +488,19 @@ Moves endlessly with a velocity, until another command ends it.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
 VAR
-    go : BOOL;
-    X : AXIS_REF;
-    run : MC_MoveVelocity;
+    s_fbAxisX : AXIS_REF;
+    s_fbRun : MC_MoveVelocity;
+END_VAR
+VAR_TEMP
+    t_bGo : BOOL;
 END_VAR
 
-run(Axis := X, Execute := go, Velocity := 100.0);
+t_bGo := i_bGo;
+s_fbRun(Axis := s_fbAxisX, Execute := t_bGo, Velocity := 100.0);
 
 END_PROGRAM
 ```
@@ -455,13 +525,19 @@ Brakes to standstill. Another command may take over while it brakes.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bPause : BOOL;
+END_VAR
 VAR
-    pause : BOOL;
-    X : AXIS_REF;
-    halt : MC_Halt;
+    s_fbAxisX : AXIS_REF;
+    s_fbHalt : MC_Halt;
+END_VAR
+VAR_TEMP
+    t_bPause : BOOL;
 END_VAR
 
-halt(Axis := X, Execute := pause);
+t_bPause := i_bPause;
+s_fbHalt(Axis := s_fbAxisX, Execute := t_bPause);
 
 END_PROGRAM
 ```
@@ -484,13 +560,19 @@ Brakes to standstill and blocks all other motion while Execute is TRUE. This is 
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bStop : BOOL;
+END_VAR
 VAR
-    stop : BOOL;
-    X : AXIS_REF;
-    brake : MC_Stop;
+    s_fbAxisX : AXIS_REF;
+    s_fbBrake : MC_Stop;
+END_VAR
+VAR_TEMP
+    t_bStop : BOOL;
 END_VAR
 
-brake(Axis := X, Execute := stop);
+t_bStop := i_bStop;
+s_fbBrake(Axis := s_fbAxisX, Execute := t_bStop);
 
 END_PROGRAM
 ```
@@ -523,14 +605,20 @@ Couples a slave axis to a master axis like a gear. The slave runs with RatioNume
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
 VAR
-    go : BOOL;
-    X : AXIS_REF;
-    Y : AXIS_REF;
-    gear : MC_GearIn;
+    s_fbAxisX : AXIS_REF;
+    s_fbAxisY : AXIS_REF;
+    s_fbGear : MC_GearIn;
+END_VAR
+VAR_TEMP
+    t_bGo : BOOL;
 END_VAR
 
-gear(Master := X, Slave := Y, Execute := go, RatioNumerator := 1, RatioDenominator := 2);
+t_bGo := i_bGo;
+s_fbGear(Master := s_fbAxisX, Slave := s_fbAxisY, Execute := t_bGo, RatioNumerator := 1, RatioDenominator := 2);
 
 END_PROGRAM
 ```
@@ -550,13 +638,19 @@ Ends the gear. The slave keeps its velocity: stop it with MC_Halt or give it a n
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
 VAR
-    go : BOOL;
-    Y : AXIS_REF;
-    leave : MC_GearOut;
+    s_fbAxisY : AXIS_REF;
+    s_fbLeave : MC_GearOut;
+END_VAR
+VAR_TEMP
+    t_bGo : BOOL;
 END_VAR
 
-leave(Slave := Y, Execute := go);
+t_bGo := i_bGo;
+s_fbLeave(Slave := s_fbAxisY, Execute := t_bGo);
 
 END_PROGRAM
 ```
@@ -574,12 +668,12 @@ Points of a cam: at the master position Master[i], the slave is at Slave[i].
 ```pascal
 PROGRAM PLC_PRG
 VAR
-    masterPoints : ARRAY[1..3] OF LREAL := [0.0, 180.0, 360.0];
-    slavePoints : ARRAY[1..3] OF LREAL := [0.0, 50.0, 0.0];
-    cam : MC_CAM_REF;
+    s_aMasterPoints : ARRAY[1..3] OF LREAL := [0.0, 180.0, 360.0];
+    s_aSlavePoints : ARRAY[1..3] OF LREAL := [0.0, 50.0, 0.0];
+    s_fbCam : MC_CAM_REF;
 END_VAR
 
-cam(Master := masterPoints, Slave := slavePoints);
+s_fbCam(Master := s_aMasterPoints, Slave := s_aSlavePoints);
 
 END_PROGRAM
 ```
@@ -605,15 +699,21 @@ Checks a cam table and prepares it for MC_CamIn.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
 VAR
-    go : BOOL;
-    X : AXIS_REF;
-    Y : AXIS_REF;
-    cam : MC_CAM_REF;
-    table : MC_CamTableSelect;
+    s_fbAxisX : AXIS_REF;
+    s_fbAxisY : AXIS_REF;
+    s_fbCam : MC_CAM_REF;
+    s_fbTable : MC_CamTableSelect;
+END_VAR
+VAR_TEMP
+    t_bGo : BOOL;
 END_VAR
 
-table(Master := X, Slave := Y, CamTable := cam, Execute := go, Periodic := TRUE);
+t_bGo := i_bGo;
+s_fbTable(Master := s_fbAxisX, Slave := s_fbAxisY, CamTable := s_fbCam, Execute := t_bGo, Periodic := TRUE);
 
 END_PROGRAM
 ```
@@ -646,13 +746,13 @@ Couples a slave axis to a master axis by a cam table.
 ```pascal
 PROGRAM PLC_PRG
 VAR
-    X : AXIS_REF;
-    Y : AXIS_REF;
-    table : MC_CamTableSelect;
-    follow : MC_CamIn;
+    s_fbAxisX : AXIS_REF;
+    s_fbAxisY : AXIS_REF;
+    s_fbTable : MC_CamTableSelect;
+    s_fbFollow : MC_CamIn;
 END_VAR
 
-follow(Master := X, Slave := Y, Execute := table.Done, StartMode := mcRampIn, CamTableID := table.CamTableID);
+s_fbFollow(Master := s_fbAxisX, Slave := s_fbAxisY, Execute := s_fbTable.Done, StartMode := mcRampIn, CamTableID := s_fbTable.CamTableID);
 
 END_PROGRAM
 ```
@@ -672,13 +772,19 @@ Ends the cam. The slave keeps its velocity.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
 VAR
-    go : BOOL;
-    Y : AXIS_REF;
-    leave : MC_CamOut;
+    s_fbAxisY : AXIS_REF;
+    s_fbLeave : MC_CamOut;
+END_VAR
+VAR_TEMP
+    t_bGo : BOOL;
 END_VAR
 
-leave(Slave := Y, Execute := go);
+t_bGo := i_bGo;
+s_fbLeave(Slave := s_fbAxisY, Execute := t_bGo);
 
 END_PROGRAM
 ```
@@ -709,14 +815,16 @@ Shows the state of the axis as single BOOL outputs.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_OUTPUT
+    q_bStill : BOOL;
+END_VAR
 VAR
-    still : BOOL;
-    X : AXIS_REF;
-    status : MC_ReadStatus;
+    s_fbAxisX : AXIS_REF;
+    s_fbStatus : MC_ReadStatus;
 END_VAR
 
-status(Axis := X, Enable := TRUE);
-still := status.Standstill;
+s_fbStatus(Axis := s_fbAxisX, Enable := TRUE);
+q_bStill := s_fbStatus.Standstill;
 
 END_PROGRAM
 ```
@@ -737,14 +845,16 @@ Reads the actual position.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_OUTPUT
+    q_fPos : LREAL;
+END_VAR
 VAR
-    pos : LREAL;
-    X : AXIS_REF;
-    reader : MC_ReadActualPosition;
+    s_fbAxisX : AXIS_REF;
+    s_fbReader : MC_ReadActualPosition;
 END_VAR
 
-reader(Axis := X, Enable := TRUE);
-pos := reader.Position;
+s_fbReader(Axis := s_fbAxisX, Enable := TRUE);
+q_fPos := s_fbReader.Position;
 
 END_PROGRAM
 ```
@@ -765,14 +875,16 @@ Reads the actual velocity.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_OUTPUT
+    q_fSpeed : LREAL;
+END_VAR
 VAR
-    speed : LREAL;
-    X : AXIS_REF;
-    reader : MC_ReadActualVelocity;
+    s_fbAxisX : AXIS_REF;
+    s_fbReader : MC_ReadActualVelocity;
 END_VAR
 
-reader(Axis := X, Enable := TRUE);
-speed := reader.Velocity;
+s_fbReader(Axis := s_fbAxisX, Enable := TRUE);
+q_fSpeed := s_fbReader.Velocity;
 
 END_PROGRAM
 ```
@@ -793,14 +905,16 @@ Reads the error number of the axis. 0 means no error.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_OUTPUT
+    q_nCode : WORD;
+END_VAR
 VAR
-    code : WORD;
-    X : AXIS_REF;
-    reader : MC_ReadAxisError;
+    s_fbAxisX : AXIS_REF;
+    s_fbReader : MC_ReadAxisError;
 END_VAR
 
-reader(Axis := X, Enable := TRUE);
-code := reader.AxisErrorID;
+s_fbReader(Axis := s_fbAxisX, Enable := TRUE);
+q_nCode := s_fbReader.AxisErrorID;
 
 END_PROGRAM
 ```
@@ -808,7 +922,7 @@ END_PROGRAM
 
 ## Error numbers
 
-`X.ErrorText` tells you the reason in words. The numbers:
+`s_fbAxisX.ErrorText` tells you the reason in words. The numbers:
 
 | ErrorID | Meaning | What to do |
 |---|---|---|

@@ -6,14 +6,27 @@ A **function block** is a part with a memory, such as a timer. You need three st
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bStartBtn : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bMotor : BOOL;
+END_VAR
 VAR
-    StartBtn : BOOL;
-    Motor    : BOOL;
-    delay    : TON;                          // 1. declare it: this is one timer
+    s_fbDelay : TON;    // 1. declare it: this is one timer
+END_VAR
+VAR_TEMP
+    // Local copies of the inputs
+    t_bStartBtn : BOOL;
 END_VAR
 
-delay(IN := StartBtn, PT := T#3s);           // 2. call it in every cycle
-Motor := delay.Q;                            // 3. read its output
+// Read the inputs
+t_bStartBtn := i_bStartBtn;
+
+s_fbDelay(IN := t_bStartBtn, PT := T#3s);  // 2. call it in every cycle
+
+// Write the outputs
+q_bMotor := s_fbDelay.Q;                   // 3. read its output
 END_PROGRAM
 ```
 
@@ -36,14 +49,22 @@ On-delay. Q becomes TRUE when IN has been TRUE for the time PT without a break. 
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bStart : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bMotor : BOOL;
+END_VAR
 VAR
-    start : BOOL;
-    motor : BOOL;
-    delay : TON;
+    s_fbDelay : TON;
+END_VAR
+VAR_TEMP
+    t_bStart : BOOL;
 END_VAR
 
-delay(IN := start, PT := T#3s);
-motor := delay.Q;
+t_bStart := i_bStart;
+s_fbDelay(IN := t_bStart, PT := T#3s);
+q_bMotor := s_fbDelay.Q;
 
 END_PROGRAM
 ```
@@ -61,14 +82,22 @@ Off-delay. Q becomes TRUE together with IN and stays TRUE for the time PT after 
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bDoor : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bLight : BOOL;
+END_VAR
 VAR
-    door : BOOL;
-    light : BOOL;
-    after : TOF;
+    s_fbAfter : TOF;
+END_VAR
+VAR_TEMP
+    t_bDoor : BOOL;
 END_VAR
 
-after(IN := door, PT := T#30s);
-light := after.Q;
+t_bDoor := i_bDoor;
+s_fbAfter(IN := t_bDoor, PT := T#30s);
+q_bLight := s_fbAfter.Q;
 
 END_PROGRAM
 ```
@@ -86,14 +115,22 @@ Pulse. A rising edge of IN makes Q TRUE for exactly the time PT. Changes of IN d
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bButton : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bHorn : BOOL;
+END_VAR
 VAR
-    button : BOOL;
-    horn : BOOL;
-    pulse : TP;
+    s_fbPulse : TP;
+END_VAR
+VAR_TEMP
+    t_bButton : BOOL;
 END_VAR
 
-pulse(IN := button, PT := T#1s);
-horn := pulse.Q;
+t_bButton := i_bButton;
+s_fbPulse(IN := t_bButton, PT := T#1s);
+q_bHorn := s_fbPulse.Q;
 
 END_PROGRAM
 ```
@@ -111,14 +148,22 @@ Clock signal. While ENABLE is TRUE, OUT alternates between TIMELOW and TIMEHIGH.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bFault : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bLamp : BOOL;
+END_VAR
 VAR
-    fault : BOOL;
-    lamp : BOOL;
-    flash : BLINK;
+    s_fbFlash : BLINK;
+END_VAR
+VAR_TEMP
+    t_bFault : BOOL;
 END_VAR
 
-flash(ENABLE := fault, TIMELOW := T#500ms, TIMEHIGH := T#500ms);
-lamp := flash.OUT AND fault;
+t_bFault := i_bFault;
+s_fbFlash(ENABLE := t_bFault, TIMELOW := T#500ms, TIMEHIGH := T#500ms);
+q_bLamp := s_fbFlash.OUT AND t_bFault;
 
 END_PROGRAM
 ```
@@ -140,15 +185,25 @@ Counts up by 1 at every rising edge of CU. Q is TRUE while CV is at or above PV.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bPart : BOOL;
+    i_bClear : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bFull : BOOL;
+END_VAR
 VAR
-    part : BOOL;
-    clear : BOOL;
-    full : BOOL;
-    parts : CTU;
+    s_fbParts : CTU;
+END_VAR
+VAR_TEMP
+    t_bPart : BOOL;
+    t_bClear : BOOL;
 END_VAR
 
-parts(CU := part, RESET := clear, PV := 10);
-full := parts.Q;
+t_bPart := i_bPart;
+t_bClear := i_bClear;
+s_fbParts(CU := t_bPart, RESET := t_bClear, PV := 10);
+q_bFull := s_fbParts.Q;
 
 END_PROGRAM
 ```
@@ -167,15 +222,25 @@ Counts down by 1 at every rising edge of CD. LOAD sets CV to PV. Q is TRUE while
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bTaken : BOOL;
+    i_bRefill : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bEmpty : BOOL;
+END_VAR
 VAR
-    taken : BOOL;
-    refill : BOOL;
-    empty : BOOL;
-    stock : CTD;
+    s_fbStock : CTD;
+END_VAR
+VAR_TEMP
+    t_bTaken : BOOL;
+    t_bRefill : BOOL;
 END_VAR
 
-stock(CD := taken, LOAD := refill, PV := 20);
-empty := stock.Q;
+t_bTaken := i_bTaken;
+t_bRefill := i_bRefill;
+s_fbStock(CD := t_bTaken, LOAD := t_bRefill, PV := 20);
+q_bEmpty := s_fbStock.Q;
 
 END_PROGRAM
 ```
@@ -197,16 +262,28 @@ Counts up at every rising edge of CU and down at every rising edge of CD. RESET 
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bEntry : BOOL;
+    i_bLeave : BOOL;
+    i_bClear : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bFull : BOOL;
+END_VAR
 VAR
-    entry : BOOL;
-    leave : BOOL;
-    clear : BOOL;
-    full : BOOL;
-    cars : CTUD;
+    s_fbCars : CTUD;
+END_VAR
+VAR_TEMP
+    t_bEntry : BOOL;
+    t_bLeave : BOOL;
+    t_bClear : BOOL;
 END_VAR
 
-cars(CU := entry, CD := leave, RESET := clear, LOAD := FALSE, PV := 50);
-full := cars.QU;
+t_bEntry := i_bEntry;
+t_bLeave := i_bLeave;
+t_bClear := i_bClear;
+s_fbCars(CU := t_bEntry, CD := t_bLeave, RESET := t_bClear, LOAD := FALSE, PV := 50);
+q_bFull := s_fbCars.QU;
 
 END_PROGRAM
 ```
@@ -227,15 +304,21 @@ Rising edge. Q is TRUE for one cycle when CLK changes from FALSE to TRUE.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bButton : BOOL;
+END_VAR
 VAR
-    button : BOOL;
-    presses : INT;
-    edge : R_TRIG;
+    s_nPresses : INT;
+    s_fbEdge : R_TRIG;
+END_VAR
+VAR_TEMP
+    t_bButton : BOOL;
 END_VAR
 
-edge(CLK := button);
-IF edge.Q THEN
-    presses := presses + 1;
+t_bButton := i_bButton;
+s_fbEdge(CLK := t_bButton);
+IF s_fbEdge.Q THEN
+    s_nPresses := s_nPresses + 1;
 END_IF;
 
 END_PROGRAM
@@ -243,7 +326,7 @@ END_PROGRAM
 
 ### F_TRIG
 
-Falling edge. Q is TRUE for one cycle when CLK changes from TRUE to FALSE.
+Falling edge. Q is TRUE for one cycle when CLK changes from TRUE to FALSE. As in the standard, also in the first cycle if CLK is FALSE then.
 
 | Name | | Type | Meaning |
 |---|---|---|---|
@@ -252,15 +335,21 @@ Falling edge. Q is TRUE for one cycle when CLK changes from TRUE to FALSE.
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bSensor : BOOL;
+END_VAR
 VAR
-    sensor : BOOL;
-    passed : INT;
-    edge : F_TRIG;
+    s_nPassed : INT;
+    s_fbEdge : F_TRIG;
+END_VAR
+VAR_TEMP
+    t_bSensor : BOOL;
 END_VAR
 
-edge(CLK := sensor);
-IF edge.Q THEN
-    passed := passed + 1;
+t_bSensor := i_bSensor;
+s_fbEdge(CLK := t_bSensor);
+IF s_fbEdge.Q THEN
+    s_nPassed := s_nPassed + 1;
 END_IF;
 
 END_PROGRAM
@@ -281,15 +370,25 @@ Memory with priority for setting. SET1 makes Q1 TRUE, RESET makes it FALSE. If b
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bLevel : BOOL;
+    i_bAck : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bAlarm : BOOL;
+END_VAR
 VAR
-    level : BOOL;
-    ack : BOOL;
-    alarm : BOOL;
-    memory : SR;
+    s_fbMemory : SR;
+END_VAR
+VAR_TEMP
+    t_bLevel : BOOL;
+    t_bAck : BOOL;
 END_VAR
 
-memory(SET1 := level, RESET := ack);
-alarm := memory.Q1;
+t_bLevel := i_bLevel;
+t_bAck := i_bAck;
+s_fbMemory(SET1 := t_bLevel, RESET := t_bAck);
+q_bAlarm := s_fbMemory.Q1;
 
 END_PROGRAM
 ```
@@ -306,15 +405,25 @@ Memory with priority for resetting. SET makes Q1 TRUE, RESET1 makes it FALSE. If
 
 ```pascal
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bStart : BOOL;
+    i_bStop : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bMotor : BOOL;
+END_VAR
 VAR
-    start : BOOL;
-    stop : BOOL;
-    motor : BOOL;
-    memory : RS;
+    s_fbMemory : RS;
+END_VAR
+VAR_TEMP
+    t_bStart : BOOL;
+    t_bStop : BOOL;
 END_VAR
 
-memory(SET := start, RESET1 := stop);
-motor := memory.Q1;
+t_bStart := i_bStart;
+t_bStop := i_bStop;
+s_fbMemory(SET := t_bStart, RESET1 := t_bStop);
+q_bMotor := s_fbMemory.Q1;
 
 END_PROGRAM
 ```
@@ -327,37 +436,68 @@ If you need the same thing several times, write it once. This block switches a m
 ```pascal
 FUNCTION_BLOCK FB_Motor
 VAR_INPUT
-    Start : BOOL;
-    Stop  : BOOL;
+    i_bStart : BOOL;
+    i_bStop  : BOOL;
 END_VAR
 VAR_OUTPUT
-    Run    : BOOL;
-    Starts : DINT;
+    q_bRun    : BOOL;
+    q_nStarts : DINT;
 END_VAR
 VAR
-    started : R_TRIG;
+    s_fbStarted : R_TRIG;
+
+    // Values of the outputs, kept until the next cycle
+    s_bRun      : BOOL;
+    s_nStarts   : DINT;
+END_VAR
+VAR_TEMP
+    // Local copies of the inputs
+    t_bStart : BOOL;
+    t_bStop  : BOOL;
 END_VAR
 
-Run := (Start OR Run) AND NOT Stop;
-started(CLK := Run);
-IF started.Q THEN
-    Starts := Starts + 1;
+// Read the inputs
+t_bStart := i_bStart;
+t_bStop := i_bStop;
+
+s_bRun := (t_bStart OR s_bRun) AND NOT t_bStop;
+s_fbStarted(CLK := s_bRun);
+IF s_fbStarted.Q THEN
+    s_nStarts := s_nStarts + 1;
 END_IF
+
+// Write the outputs
+q_bRun := s_bRun;
+q_nStarts := s_nStarts;
 END_FUNCTION_BLOCK
 
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bStart1, i_bStart2, i_bStopAll : BOOL;
+END_VAR
 VAR
-    Start1, Start2, StopAll : BOOL;
-    pump, fan : FB_Motor;                    // two motors, each with its own memory
+    s_fbPump, s_fbFan : FB_Motor;    // two motors, each with its own memory
+END_VAR
+VAR_TEMP
+    // Local copies of the inputs
+    t_bStart1  : BOOL;
+    t_bStart2  : BOOL;
+    t_bStopAll : BOOL;
 END_VAR
 
-pump(Start := Start1, Stop := StopAll);
-fan(Start := Start2, Stop := StopAll);
+// Read the inputs
+t_bStart1 := i_bStart1;
+t_bStart2 := i_bStart2;
+t_bStopAll := i_bStopAll;
+
+s_fbPump(i_bStart := t_bStart1, i_bStop := t_bStopAll);
+s_fbFan(i_bStart := t_bStart2, i_bStop := t_bStopAll);
 END_PROGRAM
 ```
 
-- `VAR_INPUT`: values that come in. `VAR_OUTPUT`: results. `VAR`: the memory inside.
-- `VAR_IN_OUT` hands over a variable that the block may change directly.
+- `VAR_INPUT` (`i_`): values that come in. `VAR_OUTPUT` (`q_`): results. `VAR` (`s_`): the memory inside. `VAR_TEMP` (`t_`): values that are needed only during this call.
+- The block reads its inputs first and writes each output once at the end. In between it works only with `s_` and `t_` variables. [Names, inputs and outputs](https://github.com/basseldaou/plc-notebook/wiki/Names-inputs-and-outputs) tells you why.
+- `VAR_IN_OUT` (`iq_`) hands over a variable that the block may change directly.
 
 ## Write your own function
 
@@ -366,27 +506,42 @@ A **function** has no memory. It calculates one result from its inputs:
 ```pascal
 FUNCTION F_Percent : REAL
 VAR_INPUT
-    Value, Low, High : REAL;
+    i_fValue, i_fLow, i_fHigh : REAL;
+END_VAR
+VAR
+    t_fResult : REAL;
 END_VAR
 
-IF High > Low THEN
-    F_Percent := LIMIT(0.0, (Value - Low) / (High - Low) * 100.0, 100.0);
+IF i_fHigh > i_fLow THEN
+    t_fResult := LIMIT(0.0, (i_fValue - i_fLow) / (i_fHigh - i_fLow) * 100.0, 100.0);
 ELSE
-    F_Percent := 0.0;
+    t_fResult := 0.0;
 END_IF
+
+F_Percent := t_fResult;
 END_FUNCTION
 
 PROGRAM PLC_PRG
-VAR
-    Pressure : REAL := 4.0;                  // bar
-    Percent  : REAL;
+VAR_INPUT
+    i_fPressure : REAL := 4.0;    // bar
+END_VAR
+VAR_OUTPUT
+    q_fPercent : REAL;
+END_VAR
+VAR_TEMP
+    // Local copies of the inputs
+    t_fPressure : REAL;
 END_VAR
 
-Percent := F_Percent(Value := Pressure, Low := 0.0, High := 10.0);
+// Read the inputs
+t_fPressure := i_fPressure;
+
+// Write the outputs
+q_fPercent := F_Percent(i_fValue := t_fPressure, i_fLow := 0.0, i_fHigh := 10.0);
 END_PROGRAM
 ```
 
-The result is the value that you give to the name of the function.
+The result is the value that you give to the name of the function. Because a function forgets everything, its own variables stand under `VAR` and still begin with `t_`.
 
 ## Interfaces, methods and properties
 
@@ -396,7 +551,7 @@ For larger programs. An **interface** says what a block must be able to do. The 
 INTERFACE I_Drive
     METHOD Start : BOOL
     END_METHOD
-    PROPERTY Speed : REAL
+    PROPERTY fSpeed : REAL
         GET
         END_GET
     END_PROPERTY
@@ -404,40 +559,57 @@ END_INTERFACE
 
 FUNCTION_BLOCK FB_Fan IMPLEMENTS I_Drive
 VAR
-    on : BOOL;
+    s_bOn : BOOL;
 END_VAR
 
 METHOD Start : BOOL
-    on := TRUE;
+    s_bOn := TRUE;
     Start := TRUE;
 END_METHOD
 
-PROPERTY Speed : REAL
+PROPERTY fSpeed : REAL
 GET
-    Speed := SEL(on, 0.0, 50.0);
+    fSpeed := SEL(s_bOn, 0.0, 50.0);
 END_GET
 END_PROPERTY
 END_FUNCTION_BLOCK
 
 PROGRAM PLC_PRG
+VAR_INPUT
+    i_bGo : BOOL;
+END_VAR
+VAR_OUTPUT
+    q_bOk    : BOOL;
+    q_fSpeed : REAL;
+END_VAR
 VAR
-    fan   : FB_Fan;
-    drive : I_Drive;
-    Go    : BOOL;
-    Ok    : BOOL;
-    Speed : REAL;
+    s_fbFan   : FB_Fan;
+    s_ipDrive : I_Drive;
+
+    // Values of the outputs, kept until the next cycle
+    s_bOk     : BOOL;
+END_VAR
+VAR_TEMP
+    // Local copies of the inputs
+    t_bGo : BOOL;
 END_VAR
 
-drive := fan;
-IF Go THEN
-    Ok := drive.Start();
+// Read the inputs
+t_bGo := i_bGo;
+
+s_ipDrive := s_fbFan;
+IF t_bGo THEN
+    s_bOk := s_ipDrive.Start();
 END_IF
-Speed := drive.Speed;
+
+// Write the outputs
+q_bOk := s_bOk;
+q_fSpeed := s_ipDrive.fSpeed;
 END_PROGRAM
 ```
 
 - A **method** is an action of a block, a **property** is a value that can be read or written.
-- A variable of the type of an interface must refer to a block before you use it. Test with `drive <> 0`.
+- A variable of the type of an interface must refer to a block before you use it. Test with `s_ipDrive <> 0`.
 
 ---
-Back: [Structured Text](https://github.com/basseldaou/plc-notebook/wiki/Structured-Text) · Next: [List of functions](https://github.com/basseldaou/plc-notebook/wiki/List-of-functions)
+Back: [Names, inputs and outputs](https://github.com/basseldaou/plc-notebook/wiki/Names-inputs-and-outputs) · Next: [List of functions](https://github.com/basseldaou/plc-notebook/wiki/List-of-functions)

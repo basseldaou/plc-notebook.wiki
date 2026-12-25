@@ -8,9 +8,9 @@ Open the example [PROFINET](https://basseldaou.github.io/plc-notebook/#profinet)
 NETWORK Line : PROFINET
   CONTROLLER Filler;
   DEVICE Capper (UPDATE := T#16ms, WATCHDOG := 3)
-    Filler.BottleThere => Capper.BottleThere;
-    Capper.Done        => Filler.CapDone;
-    ONLINE             => Filler.CapperOnline;
+    Filler.q_bBottleThere => Capper.i_bBottleThere;
+    Capper.q_bDone        => Filler.i_bCapDone;
+    ONLINE                => Filler.i_bCapperOnline;
   END_DEVICE
 END_NETWORK
 ```

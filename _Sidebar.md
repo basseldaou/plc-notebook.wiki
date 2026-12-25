@@ -7,6 +7,7 @@
 
 **Program**
 - [Structured Text](https://github.com/basseldaou/plc-notebook/wiki/Structured-Text)
+- [Names, inputs and outputs](https://github.com/basseldaou/plc-notebook/wiki/Names-inputs-and-outputs)
 - [Timers, counters and more](https://github.com/basseldaou/plc-notebook/wiki/Timers-counters-and-more)
 - [List of functions](https://github.com/basseldaou/plc-notebook/wiki/List-of-functions)
 - [Commands in a cell](https://github.com/basseldaou/plc-notebook/wiki/Commands-in-a-cell)

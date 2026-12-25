@@ -13,6 +13,7 @@ You need nothing but a browser. Open the [start page](https://basseldaou.github.
 | see something move in one minute | [First steps](https://github.com/basseldaou/plc-notebook/wiki/First-steps) |
 | understand what a PLC does | [How a PLC works](https://github.com/basseldaou/plc-notebook/wiki/How-a-PLC-works) |
 | write your first own program | [Structured Text](https://github.com/basseldaou/plc-notebook/wiki/Structured-Text) |
+| know how to name things and where to switch outputs | [Names, inputs and outputs](https://github.com/basseldaou/plc-notebook/wiki/Names-inputs-and-outputs) |
 | build a screen with buttons and lamps | [Build a dashboard](https://github.com/basseldaou/plc-notebook/wiki/Build-a-dashboard) |
 | find out why a program does not do what you want | [Watch signals](https://github.com/basseldaou/plc-notebook/wiki/Watch-signals) |
 | let axes move | [Motion control](https://github.com/basseldaou/plc-notebook/wiki/Motion-control) |
@@ -27,7 +28,7 @@ Each step takes about half an hour.
 1. **Look:** operate the examples [Motor](https://basseldaou.github.io/plc-notebook/#motor) and [Conveyor](https://basseldaou.github.io/plc-notebook/#conveyor). [First steps](https://github.com/basseldaou/plc-notebook/wiki/First-steps) explains the page.
 2. **Understand:** read [How a PLC works](https://github.com/basseldaou/plc-notebook/wiki/How-a-PLC-works) and follow the signals of the conveyor in the [signal viewer](https://github.com/basseldaou/plc-notebook/wiki/Watch-signals#signal-viewer).
 3. **Change:** open [Try it yourself](https://basseldaou.github.io/plc-notebook/#try-it-yourself). Change times and texts.
-4. **Write:** work through [Structured Text](https://github.com/basseldaou/plc-notebook/wiki/Structured-Text) and [Timers, counters and more](https://github.com/basseldaou/plc-notebook/wiki/Timers-counters-and-more).
+4. **Write:** work through [Structured Text](https://github.com/basseldaou/plc-notebook/wiki/Structured-Text), [Names, inputs and outputs](https://github.com/basseldaou/plc-notebook/wiki/Names-inputs-and-outputs) and [Timers, counters and more](https://github.com/basseldaou/plc-notebook/wiki/Timers-counters-and-more).
 5. **Operate:** build your own screen with [Build a dashboard](https://github.com/basseldaou/plc-notebook/wiki/Build-a-dashboard).
 6. **Go on:** [motion control](https://github.com/basseldaou/plc-notebook/wiki/Motion-control), [recipes](https://github.com/basseldaou/plc-notebook/wiki/Recipes) or [networks](https://github.com/basseldaou/plc-notebook/wiki/Networks), whatever you need.
 
