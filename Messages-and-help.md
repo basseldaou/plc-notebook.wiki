@@ -17,6 +17,15 @@ A cell that cannot run shows a message with the line, and a small mark below the
 | `'INN' is not an input of 'TON'` | The block has no such input | See [Timers, counters and more](https://github.com/basseldaou/plc-notebook/wiki/Timers-counters-and-more) |
 | `Several programs found.` | Two programs in one tab | Remove one, or say with a [CONFIGURATION](https://github.com/basseldaou/plc-notebook/wiki/How-a-PLC-works#set-the-cycle-time) which one runs |
 
+### Warnings
+
+After a warning, the program runs all the same.
+
+| Message | Meaning | What to do |
+|---|---|---|
+| `The input 'i_nSpeed' is overwritten here` | The program writes to its own input, so the value from outside is lost | Copy the input into a variable (`t_nSpeed := i_nSpeed;`) and change only the copy. [Why](https://github.com/basseldaou/plc-notebook/wiki/Names-inputs-and-outputs) |
+| `has no code of its own, so a call of it does nothing` | The block extends another one but does not run its code | Write `SUPER^();` into it. See [Build on an existing block](https://github.com/basseldaou/plc-notebook/wiki/Timers-counters-and-more#build-on-an-existing-block) |
+
 ## The PLC goes into FAULT
 
 | Message | Meaning | What to do |

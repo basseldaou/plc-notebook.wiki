@@ -303,7 +303,7 @@ There are also `WHILE condition DO … END_WHILE` and `REPEAT … UNTIL conditio
 
 ## What is not available
 
-Pointers and references, inheritance (`EXTENDS`), and the graphical languages.
+Pointers and references, and the graphical languages.
 
 ---
 Back: [How a PLC works](https://github.com/basseldaou/plc-notebook/wiki/How-a-PLC-works) · Next: [Names, inputs and outputs](https://github.com/basseldaou/plc-notebook/wiki/Names-inputs-and-outputs)
